@@ -1,0 +1,15 @@
+# Bærefraserne der før lå i search_wordnet.intent.
+# De er IKKE intent-linjer: intentet er kun for sætninger der nævner
+# WordNet. De ligger her, så fallback og common query kan fjerne
+# bærefrasen og slå selve ordet op.
+definer {word}
+beskriv {word}
+hvad betyder {word}
+hvad står {word} for
+hvad er en {word}
+hvad er et {word}
+hvad er (definitionen|betydningen) af {word}
+(definition|betydning) af {word}
+hvad er (synonymet|antonymet|det modsatte) af {word}
+(synonym|synonymer|antonym|antonymer|modsætning|modsætninger) til {word}
+(synonym|synonymer|antonym|antonymer) for {word}
