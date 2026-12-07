@@ -42,7 +42,7 @@ class TestQueryTemplatesResource(unittest.TestCase):
 
     def test_every_template_locale_ships_an_intent_file(self):
         shipped = sorted(p.parent.name for p in LOCALE_ROOT.glob("*/query_templates.intent"))
-        self.assertEqual(["en-US", "kab", "pt-BR"], shipped)
+        self.assertEqual(["da-DK", "en-US", "kab", "pt-BR"], shipped)
 
     def test_define_stoic_yields_stoic(self):
         raw = (LOCALE_ROOT / "en-US" / "query_templates.intent").read_text(encoding="utf-8")
