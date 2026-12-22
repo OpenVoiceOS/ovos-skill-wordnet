@@ -12,12 +12,6 @@ GOLDEN_DIR = ROOT / "test" / "end2end"
 INTENT = "search_wordnet"
 
 LOCALES = sorted(p.parent.name for p in LOCALE_DIR.glob(f"*/{INTENT}.intent"))
-# Chinese and Japanese write the service name with no space before the next
-# word, so no keyword occurs in these rows as a whole word (OVOS-INTENT-2 4.3).
-ROWS_REJECTED_BY_REQUIRED = {
-    "cmn-CN": {"在WordNet中搜索同义词", "问WordNet关于反义词", "在WordNet中搜索上位词"},
-    "ja-JP": {"WordNetで類義語を検索して", "WordNetに対義語について聞いて", "WordNetで反意語を検索して"},
-}
 
 
 def _keywords(lang):
@@ -48,8 +42,7 @@ def test_golden_positives_name_a_keyword(lang):
     golden = GOLDEN_DIR / f"golden_utterances_{lang}.jsonl"
     rows = [json.loads(ln) for ln in golden.read_text(encoding="utf-8").splitlines()
             if ln.strip()]
-    missing = {r["utterance"] for r in rows
+    missing = [r["utterance"] for r in rows
                if r["intent_label"].removesuffix(".intent") == INTENT
-               and not utterance_contains(r["utterance"], keywords)}
-    assert missing == ROWS_REJECTED_BY_REQUIRED.get(lang, set()), (
-        f"{lang}: golden rows without a required keyword: {sorted(missing)}")
+               and not utterance_contains(r["utterance"], keywords)]
+    assert not missing, f"{lang}: golden rows without a required keyword: {missing}"
