@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.1a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.1a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.0a2...0.15.1a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#170](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: publish the alpha when a fork pull request is merged [\#169](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/169) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.15.0a2](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.0a2) (2026-12-15)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.0a1...0.15.0a2)
@@ -362,17 +371,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.7a2...0.2.7a3)
 
-**Merged pull requests:**
-
-- chore\(deps\): update dependency python to 3.14 [\#62](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/62) ([renovate[bot]](https://github.com/apps/renovate))
-
 ## [0.2.7a2](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.7a2) (2025-12-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.7a1...0.2.7a2)
-
-**Merged pull requests:**
-
-- chore: Configure Renovate [\#61](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/61) ([renovate[bot]](https://github.com/apps/renovate))
 
 ## [0.2.7a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.7a1) (2025-11-18)
 
