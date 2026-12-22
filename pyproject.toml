@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "OVOS WordNet skill — dictionary definitions and lexical relations"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "ovos-utils>=0.7.0,<1.0.0",
     "ovos-workshop>=8.0.0,<10.0.0",
