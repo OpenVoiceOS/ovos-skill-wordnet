@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.15.0a2](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.0a2) (2026-12-15)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.0a1...0.15.0a2)
+
+**Merged pull requests:**
+
+- refactor: call numtag and chronologia directly [\#166](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/166) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- translate\(da-DK\): add query\_templates.intent [\#165](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/165) ([andlo](https://github.com/andlo))
+
+## [0.15.0a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.0a1) (2026-11-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.14.2a1...0.15.0a1)
+
+**Merged pull requests:**
+
+- feat: share the looked-up word as the word context [\#161](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/161) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.14.2a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.14.2a1) (2026-10-30)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.14.1a1...0.14.2a1)
+
+**Merged pull requests:**
+
+- fix: ship query templates as a spec .intent file, not .list [\#162](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/162) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.14.1a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.14.1a1) (2026-10-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.14.0a2...0.14.1a1)
@@ -353,58 +378,29 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.6...0.2.7a1)
 
-**Merged pull requests:**
-
-- es-es/translate [\#59](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/59) ([gitlocalize-app[bot]](https://github.com/apps/gitlocalize-app))
-
 ## [0.2.6](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.6) (2025-11-05)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.6a2...0.2.6)
-
-**Merged pull requests:**
-
-- Release 0.2.6a2 [\#58](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/58) ([github-actions[bot]](https://github.com/apps/github-actions))
 
 ## [0.2.6a2](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.6a2) (2025-11-05)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.6a1...0.2.6a2)
 
-**Merged pull requests:**
-
-- Update ovos-plugin-manager version constraint [\#57](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/57) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.2.6a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.6a1) (2025-06-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.5...0.2.6a1)
-
-**Merged pull requests:**
-
-- Release 0.2.6a1 [\#56](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/56) ([github-actions[bot]](https://github.com/apps/github-actions))
 
 ## [0.2.5](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.5) (2025-06-08)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.5a1...0.2.5)
 
-**Merged pull requests:**
-
-- Release 0.2.5a1 [\#55](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/55) ([github-actions[bot]](https://github.com/apps/github-actions))
-
 ## [0.2.5a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.5a1) (2025-06-08)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.4a1...0.2.5a1)
 
-**Merged pull requests:**
-
-- fix: workshop 7.X.X opm 1.X.X [\#54](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/54) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.2.4a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.4a1) (2025-06-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.3...0.2.4a1)
-
-**Merged pull requests:**
-
-- Release 0.2.4a1 [\#53](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/53) ([github-actions[bot]](https://github.com/apps/github-actions))
-- gl/translate [\#52](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/52) ([gitlocalize-app[bot]](https://github.com/apps/gitlocalize-app))
 
 ## [0.2.3](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.3) (2025-05-15)
 
