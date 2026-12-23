@@ -11,7 +11,7 @@
 # limitations under the License.
 import os
 import re
-from typing import Optional, Set, Tuple
+from typing import Optional, Tuple
 
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import SessionManager
@@ -52,29 +52,6 @@ class WordnetSkill(FallbackSkill):
     def initialize(self) -> None:
         self.engine = WordnetRetrievalEngine(config=dict(self.settings))
         self._template_cache = {}
-
-    def _slot_blacklist(self, lang: str) -> Set[str]:
-        """Return the values that may not fill the {word} slot for ``lang``.
-
-        Reads ``word.blacklist`` and resolves any ``<voc>`` reference to the
-        matching vocabulary file, so an anaphoric pronoun (or bare determiner)
-        cannot be looked up as if it were a dictionary word.
-        """
-        path = self.find_resource("word.blacklist", lang=lang)
-        if not path:
-            return set()
-        terms: Set[str] = set()
-        with open(path) as blacklist:
-            for line in blacklist:
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                voc = re.match(r"^<(.+)>$", line)
-                if voc:
-                    terms.update(v.lower() for v in self.voc_list(voc.group(1), lang=lang))
-                else:
-                    terms.add(line.lower())
-        return terms
 
     # ------------------------------------------------------------------
     # Carrier-phrase extraction
@@ -159,15 +136,11 @@ class WordnetSkill(FallbackSkill):
 
     @intent_handler("search_wordnet.intent")
     def handle_search(self, message):
-        # {word} is left unresolved (no key at all) when the utterance's slot
-        # value is excluded by the matcher itself, same as an explicit
-        # anaphoric blacklist hit below — both re-prompt instead of crashing.
+        # the engine leaves {word} empty for a value of word.blacklist, such
+        # as a pronoun
         query = message.data.get("word", "")
         lang = self.lang
-        if not query.strip() or query.strip().lower() in self._slot_blacklist(lang):
-            # anaphoric slot value: leave {word} unresolved so a later stage
-            # can supply the referent active in the conversation
-            #
+        if not query.strip():
             # KNOWN GAP: "unresolved" ("I did not catch which word you
             # mean") only ships for en-US and da-DK. It is intentionally
             # NOT "no_answer" ("word net does not know the answer") - that

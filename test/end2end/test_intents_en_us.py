@@ -95,11 +95,11 @@ class TestPronounSlotExclusion(_RoutingTest):
     def test_pronoun_does_not_fill_word_slot(self):
         """``word.blacklist`` refuses an anaphoric pronoun in the {word} slot.
 
-        "ask wordnet about it" binds {word}="it"; the slot-value exclusion
-        (OVOS-INTENT-2 §4.3) rejects that anaphoric filler, so the skill never
-        looks it up and instead re-prompts for the referent.
+        "it" is in the slot-value exclusion (OVOS-INTENT-2 §4.3), so the
+        intent arrives with no {word} value, and the skill asks for the word.
         """
         words, spoken = self._run("ask wordnet about it")
+        self.assertEqual({None}, set(words))
         # the pronoun is never looked up: the stubbed definition never speaks
         self.assertNotIn("a stubbed definition", spoken,
                          f"pronoun was looked up as a word: {spoken}")
