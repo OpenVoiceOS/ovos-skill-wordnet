@@ -9,6 +9,9 @@ import unittest
 from unittest.mock import MagicMock, patch, call
 
 from ovos_bus_client.message import Message
+from ovos_bus_client.session import Session
+from ovos_core.intent_services.dispatcher import IntentDispatcher
+from ovos_core.intent_services.service import IntentService
 from ovos_utils.fakebus import FakeBus
 
 LOCALE_EN = os.path.join(
@@ -28,14 +31,26 @@ def _lines(name):
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _make_skill():
-    """Instantiate WordnetSkill with a mocked engine and a FakeBus."""
+def _make_skill(testcase):
+    """Instantiate WordnetSkill with a mocked engine and a FakeBus.
+
+    ``OVOSSkill.__del__`` runs ``shutdown()``/``default_shutdown()`` (which
+    log) if nothing shut the skill down already. Left to the garbage
+    collector, that call lands whenever the skill object's reference cycle
+    (skill <-> bus <-> bound event handlers) is next swept, which can be
+    mid-iteration of an unrelated dict elsewhere (e.g. pytest's log-capture
+    fixture walking ``logging.Logger.manager.loggerDict``) and raises
+    "dictionary changed size during iteration". Shutting the skill down
+    deterministically here, before the reference cycle can outlive the test,
+    avoids that race.
+    """
     with patch("ovos_skill_wordnet.WordnetRetrievalEngine") as mock_cls:
         mock_engine = MagicMock()
         mock_cls.return_value = mock_engine
         from ovos_skill_wordnet import WordnetSkill
         skill = WordnetSkill(bus=FakeBus(), skill_id="test.wordnet")
         skill.engine = mock_engine
+        testcase.addCleanup(skill.default_shutdown)
         return skill, mock_engine
 
 
@@ -50,11 +65,11 @@ def _message(data=None):
 class TestSkillInit(unittest.TestCase):
 
     def test_engine_created_on_initialize(self):
-        skill, engine = _make_skill()
+        skill, engine = _make_skill(self)
         self.assertIsNotNone(skill.engine)
 
     def test_runtime_requirements_offline(self):
-        skill, _ = _make_skill()
+        skill, _ = _make_skill(self)
         req = skill.runtime_requirements
         self.assertFalse(req.requires_internet)
         self.assertFalse(req.requires_network)
@@ -69,7 +84,7 @@ class TestSkillInit(unittest.TestCase):
 class TestHandleSearch(unittest.TestCase):
 
     def setUp(self):
-        self.skill, self.engine = _make_skill()
+        self.skill, self.engine = _make_skill(self)
         self.skill.speak = MagicMock()
         self.skill.speak_dialog = MagicMock()
 
@@ -115,6 +130,51 @@ class TestHandleSearch(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+# Shared "word" context for follow-up turns
+# ---------------------------------------------------------------------------
+
+class TestWordContext(unittest.TestCase):
+
+    def setUp(self):
+        self.skill, self.engine = _make_skill(self)
+        self.skill.speak = MagicMock()
+        self.skill.speak_dialog = MagicMock()
+
+    def _dispatch_and_capture(self, event, data, session):
+        """Run ``event`` through the real IntentDispatcher with ovos-core's
+        completion sync, and return the session carried on the
+        ``ovos.intent.handler.complete`` terminal."""
+        carried = {}
+
+        def _on_complete(m):
+            if m.context.get("session"):
+                carried.update(m.context["session"])
+
+        self.skill.bus.on("ovos.intent.handler.complete", _on_complete)
+        dispatcher = IntentDispatcher(self.skill.bus, timeout=5,
+                                      on_done_signal=lambda done, dispatch:
+                                          IntentService._sync_handler_mutations(
+                                              None, done, dispatch))
+        msg = Message(f"{self.skill.skill_id}:{event}", data=data or {})
+        msg.context["session"] = session.serialize()
+        try:
+            dispatcher.dispatch(msg, skill_id=self.skill.skill_id, intent_name=event)
+        finally:
+            dispatcher.shutdown()
+        return carried
+
+    def test_successful_lookup_shares_the_word(self):
+        self.engine.query.return_value = [("a loyal companion", 0.9)]
+        carried = self._dispatch_and_capture("search_wordnet", {"word": "dog"}, Session("s1"))
+        self.assertEqual(carried["intent_context"]["word"]["value"], "dog")
+
+    def test_failed_lookup_shares_nothing(self):
+        self.engine.query.return_value = []
+        carried = self._dispatch_and_capture("search_wordnet", {"word": "xyzzy"}, Session("s2"))
+        self.assertNotIn("word", carried.get("intent_context") or {})
+
+
+# ---------------------------------------------------------------------------
 # Explicit intent — real skill, no mocked speak/speak_dialog
 # ---------------------------------------------------------------------------
 
@@ -132,7 +192,7 @@ class TestHandleSearchNeverLeaksSkillError(unittest.TestCase):
     """
 
     def setUp(self):
-        self.skill, self.engine = _make_skill()
+        self.skill, self.engine = _make_skill(self)
         self.spoken = []
         self.skill.bus.on("speak", lambda m: self.spoken.append(m.data.get("utterance")))
 
@@ -177,7 +237,7 @@ class TestHandleSearchNeverLeaksSkillError(unittest.TestCase):
 class TestMatchCommonQuery(unittest.TestCase):
 
     def setUp(self):
-        self.skill, self.engine = _make_skill()
+        self.skill, self.engine = _make_skill(self)
 
     def test_returns_definition_with_confidence(self):
         self.engine.get_definition.return_value = "a domestic canine"
@@ -210,7 +270,7 @@ class TestMatchCommonQuery(unittest.TestCase):
 class TestFallback(unittest.TestCase):
 
     def setUp(self):
-        self.skill, self.engine = _make_skill()
+        self.skill, self.engine = _make_skill(self)
         self.skill.speak = MagicMock()
         self.skill.voc_match = MagicMock()
 
@@ -246,7 +306,7 @@ class TestFallback(unittest.TestCase):
         self._fallback_msg("what is the meaning of happy", lang="en-US")
         self.skill.voc_match.assert_called_once()
         args = self.skill.voc_match.call_args[0]
-        self.assertIn("WordnetQuery", args)
+        self.assertIn("wordnet_query", args)
 
     def test_engine_called_with_full_utterance(self):
         self.skill.voc_match.return_value = True
@@ -292,11 +352,31 @@ class TestEnglishLocale(unittest.TestCase):
             for slot in re.findall(r"{(\w+)}", ln):
                 self.assertEqual(slot, "word", f"undefined slot in: {ln!r}")
 
-    def test_intent_covers_dictionary_and_thesaurus_phrasings(self):
-        blob = " ".join(_lines("search_wordnet.intent"))
-        for kw in ("define", "definition", "meaning", "mean",
-                   "synonym", "antonym", "opposite"):
-            self.assertIn(kw, blob, f"no coverage for {kw!r}")
+    DICTIONARY_KEYWORDS = ("define", "definition", "meaning", "mean",
+                           "synonym", "antonym", "opposite")
+
+    def test_the_dictionary_phrasings_live_in_the_voc_not_the_intent(self):
+        """The intent is only for sentences that NAME WordNet.
+
+        This assertion used to run the other way round and require the intent
+        to carry "define"/"synonym"/... . That made the skill claim every
+        definition question in the pipeline, so the phrasings moved to the
+        fallback vocabulary (see PR #143, closed for adding them back). The
+        coverage is still required, in the file that owns it.
+        """
+        voc = " ".join(_lines("wordnet_query.voc"))
+        for kw in self.DICTIONARY_KEYWORDS:
+            self.assertIn(kw, voc,
+                          f"the fallback lost coverage for {kw!r}, so the "
+                          f"skill answers that question nowhere")
+
+    def test_no_intent_line_omits_the_service_name(self):
+        """Every line must name WordNet, or the intent claims bare questions."""
+        offenders = [ln for ln in _lines("search_wordnet.intent")
+                     if "wordnet" not in ln.lower().replace(" ", "")]
+        self.assertEqual([], offenders,
+                         "these lines do not name WordNet and belong in the "
+                         f"fallback vocabulary instead: {offenders}")
 
     def test_word_blacklist_references_pronoun_and_determiner_voc(self):
         # OVOS-INTENT-2 §4.3 slot-value exclusion: the blacklist delegates to
@@ -368,7 +448,7 @@ class TestCanAnswer(unittest.TestCase):
     error the user ever sees."""
 
     def setUp(self):
-        self.skill, self.engine = _make_skill()
+        self.skill, self.engine = _make_skill(self)
 
     def _ping(self, utterance):
         return Message("ovos.skills.fallback.ping",
@@ -376,6 +456,29 @@ class TestCanAnswer(unittest.TestCase):
 
     def test_claims_a_definition_question(self):
         self.assertTrue(self.skill.can_answer(self._ping("what is the meaning of stoic")))
+
+    def test_claims_the_phrasings_the_intent_no_longer_lists(self):
+        """search_wordnet.intent only holds sentences that NAME WordNet.
+
+        Every skill-free phrasing it used to carry has to stay answerable
+        here, or removing it from the intent silently drops the question
+        instead of moving it. These are the exact forms that were removed.
+        """
+        for utterance in ("define ephemeral",
+                          "describe serendipity",
+                          "what does serendipity mean",
+                          "what does ibm stand for",
+                          "what is a pangolin",
+                          "what is the definition of stoic",
+                          "meaning of stoic",
+                          "what is the synonym of happy",
+                          "antonyms of happy"):
+            with self.subTest(utterance=utterance):
+                self.assertTrue(
+                    self.skill.can_answer(self._ping(utterance)),
+                    f"{utterance!r} is no longer an intent line and the "
+                    f"fallback does not claim it either, so the skill has "
+                    f"stopped answering it")
 
     def test_declines_an_unrelated_question(self):
         self.assertFalse(self.skill.can_answer(self._ping("turn on the kitchen light")))
@@ -393,6 +496,36 @@ class TestCanAnswer(unittest.TestCase):
         self.assertEqual(len(replies), 1)
         self.assertTrue(replies[0].data["can_handle"])
         self.assertEqual(replies[0].data["skill_id"], "test.wordnet")
+
+
+# ---------------------------------------------------------------------------
+# Regression: a skill built by _make_skill() must be shut down deterministically
+# by the end of the test, not left for __del__ to shut down at some later,
+# unpredictable point (a background thread dropping the bus's last reference
+# to the skill, or the cyclic garbage collector). A skill still holding a
+# reference cycle when __del__ eventually fires logs a "shutting down"
+# message, which can mutate logging.Logger.manager.loggerDict while pytest's
+# log-capture fixture is iterating that same dict elsewhere (raising
+# "dictionary changed size during iteration" from contextlib.py, exactly the
+# failure this reproduced under the coverage job). Calling
+# ``default_shutdown()`` sets ``OVOSSkill._shutdown_done``, so a later
+# ``__del__`` -- on any thread, at any time -- no-ops instead of logging.
+# ---------------------------------------------------------------------------
+
+class TestMakeSkillShutsDownDeterministically(unittest.TestCase):
+
+    def test_skill_is_shut_down_by_end_of_test(self):
+        skill, _ = _make_skill(self)
+        self.assertFalse(skill._shutdown_done)
+        self.doCleanups()  # runs what _make_skill(self) registered via addCleanup
+        self.assertTrue(skill._shutdown_done)
+
+    def test_shutdown_done_makes_a_later_del_a_no_op(self):
+        skill, _ = _make_skill(self)
+        self.doCleanups()
+        skill.log.info = MagicMock()
+        skill.__del__()  # simulates __del__ firing again later, e.g. from the GC
+        skill.log.info.assert_not_called()
 
 
 if __name__ == "__main__":
