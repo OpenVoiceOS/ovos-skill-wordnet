@@ -9,6 +9,7 @@ from os.path import dirname
 from unittest.mock import patch
 
 from ovos_config.config import Configuration
+from ovos_spec_tools import SpecMessage
 from ovos_utils.messagebus import FakeBus
 
 import ovos_skill_wordnet
@@ -49,7 +50,7 @@ class TestVocListLang(unittest.TestCase):
         # references reach the engine as the words of the registered language
         excluded = {}
         bus = FakeBus()
-        bus.on("ovos.intent.register.template",
+        bus.on(SpecMessage.INTENT_REGISTER_TEMPLATE.value,
                lambda m: excluded.update({m.data["lang"]: m.data["slot_blacklist"]["word"]}))
         with patch.dict(Configuration(), {"lang": "en-US", "secondary_langs": ["pt-BR"]}):
             skill = WordnetSkill()
