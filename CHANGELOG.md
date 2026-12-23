@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.2a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.1a1...0.15.2a1)
+
+**Merged pull requests:**
+
+- fix: raise ovos-workshop floor to 9.8.1a1 for voc\_list/voc\_match lang fix [\#116](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.15.1a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.1a1) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.0a2...0.15.1a1)
