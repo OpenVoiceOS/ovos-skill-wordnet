@@ -55,7 +55,6 @@ A question about an antonym can give a definition instead.
 
 | Page | What you get there |
 |---|---|
-| [Documentation index](docs/index.md) | The reading order of the pages |
 | [Voice commands](docs/voice-commands.md) | Requests, questions, answers and limits |
 | [Languages](docs/languages.md) | What each locale supports |
 | [Settings](docs/settings.md) | Skill settings, translation and fallback priority |

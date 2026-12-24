@@ -56,6 +56,11 @@ The last column shows whether the skill has a `query_templates.intent` file to r
 | `th-TH` | `ค้นหาใน WordNet {word}` | translated | no |
 | `zsm-MY` | `cari dalam WordNet {word}` | translated | no |
 
+In `fi-FI`, the requests that name WordNet match no intent.
+The sentences use a case form such as `WordNetistä`, and `search_wordnet.required` has only `wordnet` and `word net`.
+The `he-IL` request with the joined prefix `ב-WordNet` breaks the same whole-word rule, but `ovos-m2v-pipeline` matches it.
+See [issue 168](https://github.com/OpenVoiceOS/ovos-skill-wordnet/issues/168).
+
 ## Languages without WordNet data
 
 The WordNet plugin has no lexicon for Persian, Kabyle and Russian.
@@ -77,7 +82,9 @@ The labels in a passage, such as "noun", "Also known as" and "Example", are in E
 ## Questions without the name WordNet
 
 The Common Query handler answers a question only when it can find the word.
-It can do this in the locales with "yes" in the last column, or when you say the word alone.
+It can do this only in the locales with "yes" in the last column.
+The Common Query pipeline sends only a sentence of three or more words that has a question word.
+Thus a word that you say alone gets no answer.
 
 The fallback handler can also use the question patterns of the plugin.
 The plugin has patterns for Catalan, Danish, German, English, Spanish, Basque, French, Galician, Italian and Portuguese.
@@ -87,6 +94,7 @@ In the `pt-BR` and `da-DK` files the question words include the words for antony
 Such a question gets a definition.
 
 In the other languages, use the request that names WordNet.
+In `fi-FI`, that request matches no intent.
 
 ---
 [← Prev](voice-commands.md) · [Home](index.md) · [Next →](settings.md)

@@ -82,7 +82,6 @@ These are the results for `en-US` sentences:
 | "define ephemeral" | ephemeral | definition |
 | "describe serendipity" | serendipity | definition |
 | "what does melancholy mean" | melancholy | definition |
-| "what does ibm stand for" | ibm | definition, when WordNet has the word |
 | "what is a dog" | dog | definition |
 | "what is the definition of stoic" | stoic | definition |
 | "meaning of stoic" | stoic | definition |
@@ -116,9 +115,12 @@ These `en-US` questions do not give the answer that the words ask for:
 | "what are the synonyms of happy" | the whole question | the skill declines |
 | "what is a hypernym of dog" | hypernym of dog | the skill declines |
 | "what is an apple" | the whole question | the skill declines |
+| "what does ibm stand for" | ibm | the skill declines, because WordNet has no entry for ibm |
 
 For antonyms, say "what are the antonyms of happy".
-For synonyms, say "what are the lemmas of happy".
+For synonyms, use the word "lemmas", for example "what are the lemmas of dog".
+The plugin reads only the first sense of the word for each part of speech.
+When no such sense has another word, as for "happy", the skill declines.
 The skill answers "what is a dog", but it does not answer "what is an apple".
 
 ---
