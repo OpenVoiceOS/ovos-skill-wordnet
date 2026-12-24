@@ -117,6 +117,8 @@ These `en-US` questions do not give the answer that the words ask for:
 | "what is an apple" | the whole question | the skill declines |
 | "what does ibm stand for" | ibm | the skill declines, because WordNet has no entry for ibm |
 
+[Issue 174](https://github.com/OpenVoiceOS/ovos-skill-wordnet/issues/174) records the antonym, synonym, hypernym and "what is an" questions of this table.
+
 For antonyms, say "what are the antonyms of happy".
 For synonyms, use the word "lemmas", for example "what are the lemmas of dog".
 The plugin reads only the first sense of the word for each part of speech.

@@ -43,6 +43,7 @@ The skill also has sentences in other languages.
 Examples are `pergunte ao wordnet sobre {word}` (pt-BR), `Befrage Wordnet über {word}` (de-DE) and `Interroge WordNet sur {word}` (fr-FR).
 
 A question about an antonym can give a definition instead.
+See [issue 174](https://github.com/OpenVoiceOS/ovos-skill-wordnet/issues/174).
 [Voice commands](docs/voice-commands.md) lists the question forms and what each one gives.
 
 ## Settings

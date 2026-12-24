@@ -64,7 +64,9 @@ See [issue 168](https://github.com/OpenVoiceOS/ovos-skill-wordnet/issues/168).
 ## Languages without WordNet data
 
 The WordNet plugin has no lexicon for Persian, Kabyle and Russian.
-In `fa-IR`, `kab` and `ru-RU` each lookup finds nothing.
+For Arabic, the plugin asks for the lexicon `omw-ar:1.4`, but the index of the `wn` package names it `omw-arb:1.4`, so the download fails.
+See [issue 23](https://github.com/OpenVoiceOS/ovos-wordnet-plugin/issues/23).
+In `ar-XX`, `fa-IR`, `kab` and `ru-RU` each lookup finds nothing.
 
 The plugin uses Open English WordNet 2024 for English, ODENet for German and OMW 1.4 lexicons for the other languages.
 The list is `_WORDNET_IDS` in [ovos-wordnet-plugin](https://github.com/OpenVoiceOS/ovos-wordnet-plugin).
@@ -89,16 +91,21 @@ Thus a word that you say alone gets no answer.
 The fallback handler can also use the question patterns of the plugin.
 The plugin has patterns for Catalan, Danish, German, English, Spanish, Basque, French, Galician, Italian and Portuguese.
 The Spanish patterns start with `¿`, so a sentence without that character does not match them.
+See [issue 24](https://github.com/OpenVoiceOS/ovos-wordnet-plugin/issues/24).
 
 The OMW 1.4 lexicons that the plugin downloads hold no antonyms, hypernyms, hyponyms or holonyms.
 Thus no question gets one of these relations in Catalan, Danish, Spanish, Basque, French, Galician, Italian or Portuguese.
+See [issue 25](https://github.com/OpenVoiceOS/ovos-wordnet-plugin/issues/25).
+
 The plugin reads antonyms only from links between word senses.
 The German lexicon ODENet 1.4 holds only two such links.
 Thus a German antonym question usually gets no answer.
+See [issue 26](https://github.com/OpenVoiceOS/ovos-wordnet-plugin/issues/26).
 
 In the `pt-BR` and `da-DK` files the question words include the words for antonym and synonym.
 When the skill removes such words, it gives a definition of the word, for example for `antonym til {word}` in `da-DK`.
 Other questions about an antonym in these locales get no answer.
+See [issue 174](https://github.com/OpenVoiceOS/ovos-skill-wordnet/issues/174).
 
 In the other languages, use the request that names WordNet.
 In `fi-FI`, that request matches no intent.
