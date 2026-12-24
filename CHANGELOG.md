@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.2a2](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.2a2) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.2a1...0.15.2a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#175](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/175) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.15.2a1](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.15.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.15.1a1...0.15.2a1)
@@ -370,10 +378,6 @@
 ## [0.2.7a4](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.7a4) (2025-12-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-wordnet/compare/0.2.7a3...0.2.7a4)
-
-**Merged pull requests:**
-
-- chore\(deps\): update actions/setup-python action to v6 [\#67](https://github.com/OpenVoiceOS/ovos-skill-wordnet/pull/67) ([renovate[bot]](https://github.com/apps/renovate))
 
 ## [0.2.7a3](https://github.com/OpenVoiceOS/ovos-skill-wordnet/tree/0.2.7a3) (2025-12-19)
 
