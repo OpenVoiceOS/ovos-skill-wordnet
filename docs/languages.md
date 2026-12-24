@@ -92,7 +92,8 @@ The Spanish patterns start with `¿`, so a sentence without that character does 
 
 The OMW 1.4 lexicons that the plugin downloads hold no antonyms, hypernyms, hyponyms or holonyms.
 Thus no question gets one of these relations in Catalan, Danish, Spanish, Basque, French, Galician, Italian or Portuguese.
-The German lexicon ODENet 1.4 holds only two antonym links between word senses.
+The plugin reads antonyms only from links between word senses.
+The German lexicon ODENet 1.4 holds only two such links.
 Thus a German antonym question usually gets no answer.
 
 In the `pt-BR` and `da-DK` files the question words include the words for antonym and synonym.
