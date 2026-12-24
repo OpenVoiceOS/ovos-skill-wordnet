@@ -90,8 +90,14 @@ The fallback handler can also use the question patterns of the plugin.
 The plugin has patterns for Catalan, Danish, German, English, Spanish, Basque, French, Galician, Italian and Portuguese.
 The Spanish patterns start with `¿`, so a sentence without that character does not match them.
 
+The OMW 1.4 lexicons that the plugin downloads hold no antonyms, hypernyms, hyponyms or holonyms.
+Thus no question gets one of these relations in Catalan, Danish, Spanish, Basque, French, Galician, Italian or Portuguese.
+The German lexicon ODENet 1.4 holds only two antonym links between word senses.
+Thus a German antonym question usually gets no answer.
+
 In the `pt-BR` and `da-DK` files the question words include the words for antonym and synonym.
-Such a question gets a definition.
+When the skill removes such words, it gives a definition of the word, for example for `antonym til {word}` in `da-DK`.
+Other questions about an antonym in these locales get no answer.
 
 In the other languages, use the request that names WordNet.
 In `fi-FI`, that request matches no intent.
