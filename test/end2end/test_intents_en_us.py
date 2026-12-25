@@ -11,10 +11,12 @@ from unittest import TestCase
 
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import Session
+from ovos_spec_tools import SpecMessage
 from ovoscope.routing import PIPELINE, TALLY, get_prototype_minicroft
 
 SKILL_ID = "ovos-skill-wordnet.openvoiceos"
 LANG = "en-US"
+DEVICE = "sat-7"
 # OVOS-MSG-1 §2.1.1 builds the dispatch topic as <skill_id>:<intent_name>.
 # Which spelling reaches the wire depends on the workshop vintage in the
 # container: current workshop canonicalizes (no ".intent"), older releases
@@ -44,12 +46,15 @@ class _RoutingTest(TestCase):
             cls.minicroft.stop()
 
     def _run(self, utterance):
-        """Emit ``utterance`` and collect the intent + speak messages it yields."""
+        """Send ``utterance`` as a satellite and collect the intent + speak messages.
+
+        Every message of the turn must keep the session and the device of the
+        request: without them the answer does not reach the device that asked.
+        """
         intents = []
         spoken = []
         fired = []
-        self.bus.on("message", lambda raw: fired.append(
-            Message.deserialize(raw).msg_type))
+        self.bus.on("message", lambda raw: fired.append(Message.deserialize(raw)))
         for event in INTENT_EVENTS:
             self.bus.on(event,
                         lambda m: intents.append(m.data.get("word")))
@@ -58,11 +63,16 @@ class _RoutingTest(TestCase):
         session = Session(f"e2e-{abs(hash(utterance))}")
         session.lang = LANG
         session.pipeline = PIPELINE
-        self.bus.emit(Message("recognizer_loop:utterance",
+        self.bus.emit(Message(SpecMessage.UTTERANCE,
                               {"utterances": [utterance], "lang": LANG},
-                              {"session": session.serialize()}))
+                              {"source": DEVICE, "destination": "skills",
+                               "session": session.serialize()}))
         time.sleep(3)
-        TALLY.assert_routed(utterance, INTENT, fired)
+        TALLY.assert_routed(utterance, INTENT, [m.msg_type for m in fired])
+        lost = [m.msg_type for m in fired
+                if m.context.get("session", {}).get("session_id") != session.session_id
+                or DEVICE not in (m.context.get("source"), m.context.get("destination"))]
+        self.assertEqual([], lost, "messages without the session or the device")
         return intents, spoken
 
 
@@ -95,11 +105,11 @@ class TestPronounSlotExclusion(_RoutingTest):
     def test_pronoun_does_not_fill_word_slot(self):
         """``word.blacklist`` refuses an anaphoric pronoun in the {word} slot.
 
-        "ask wordnet about it" binds {word}="it"; the slot-value exclusion
-        (OVOS-INTENT-2 §4.3) rejects that anaphoric filler, so the skill never
-        looks it up and instead re-prompts for the referent.
+        "it" is in the slot-value exclusion (OVOS-INTENT-2 §4.3), so the
+        intent arrives with no {word} value, and the skill asks for the word.
         """
         words, spoken = self._run("ask wordnet about it")
+        self.assertEqual({None}, set(words))
         # the pronoun is never looked up: the stubbed definition never speaks
         self.assertNotIn("a stubbed definition", spoken,
                          f"pronoun was looked up as a word: {spoken}")
